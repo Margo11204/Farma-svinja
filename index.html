@@ -368,23 +368,6 @@ textarea{resize:vertical;min-height:70px;}
     </div>
   </div>
   <div class="msec">
-    <div class="msec-title">Kategorija težine</div>
-    <div class="form-row c3">
-      <div class="form-group"><label>Datum promjene kategorije</label><input type="date" id="ug_kat_dat"></div>
-      <div class="form-group"><label>Kategorija</label>
-        <select id="ug_kat_vrsta">
-          <option value="">— nije postavljeno —</option>
-          <option value="25–50 kg">25–50 kg</option>
-          <option value="51–80 kg">51–80 kg</option>
-          <option value="81–110 kg">81–110 kg</option>
-          <option value="110+ kg">110+ kg</option>
-        </select>
-      </div>
-      <div class="form-group"><label>Prosj. težina (kg)</label><input type="number" id="ug_kat_prosj" placeholder="0" step="0.01"></div>
-    </div>
-    <p class="text-muted mt-8">Unosi se automatski kao novi zapis u povijest kategorija.</p>
-  </div>
-  <div class="msec">
     <div class="msec-title">Napomena</div>
     <div class="form-group"><textarea id="ug_nap" placeholder="Opcionalna napomena..."></textarea></div>
   </div>
@@ -467,6 +450,33 @@ textarea{resize:vertical;min-height:70px;}
     <button class="btn btn-danger btn-sm" id="btnDelIz" onclick="obrisiIzlaz()" style="margin-right:auto;display:none">🗑 Obriši</button>
     <button class="btn btn-secondary" onclick="closeModal('modalIzlaz')">Odustani</button>
     <button class="btn btn-primary" onclick="spremiIzlaz()">💾 Spremi</button>
+  </div>
+</div>
+</div>
+
+<!-- ════════════════════════════════════════
+     MODAL — KATEGORIJA
+════════════════════════════════════════ -->
+<div class="modal-overlay" id="modalKat">
+<div class="modal">
+  <div class="modal-title"><span id="mKatTitle">Promjena kategorije</span><button class="modal-close" onclick="closeModal('modalKat')">✕</button></div>
+  <input type="hidden" id="kat_ugId">
+  <div class="form-row c3">
+    <div class="form-group"><label>Datum promjene</label><input type="date" id="kat_dat"></div>
+    <div class="form-group"><label>Kategorija</label>
+      <select id="kat_vrsta">
+        <option value="25–50 kg">25–50 kg</option>
+        <option value="51–80 kg">51–80 kg</option>
+        <option value="81–110 kg">81–110 kg</option>
+        <option value="110+ kg">110+ kg</option>
+      </select>
+    </div>
+    <div class="form-group"><label>Prosj. težina (kg)</label><input type="number" id="kat_prosj" placeholder="0" step="0.01"></div>
+  </div>
+  <div class="modal-footer">
+    <button class="btn btn-danger btn-sm" id="btnDelKat" onclick="obrisiKatModal()" style="margin-right:auto;display:none">🗑 Obriši</button>
+    <button class="btn btn-secondary" onclick="closeModal('modalKat')">Odustani</button>
+    <button class="btn btn-primary" onclick="spremiKat()">💾 Spremi</button>
   </div>
 </div>
 </div>
@@ -560,6 +570,57 @@ function showSection(id,btn){
   if(id==='lijekovi')renderTreeLijekovi();
   if(id==='tezina')renderTreeTezina();
   if(id==='izlazi')renderTreeIzlazi();
+}
+
+// ══════════════════════════════════════════
+// KATEGORIJA HISTORY CRUD
+// ══════════════════════════════════════════
+function otvoriKat(id, ugId){
+  editId=id;
+  document.getElementById('kat_ugId').value=ugId;
+  document.getElementById('mKatTitle').textContent=id?'Uredi promjenu kategorije':'Nova promjena kategorije';
+  document.getElementById('btnDelKat').style.display=id?'inline-flex':'none';
+  if(id){
+    const c=(db.catHistory||[]).find(x=>x.id==id);
+    if(c){
+      document.getElementById('kat_dat').value=c.datum||'';
+      document.getElementById('kat_vrsta').value=c.kat||'25–50 kg';
+      document.getElementById('kat_prosj').value=c.prosj||'';
+    }
+  } else {
+    document.getElementById('kat_dat').value=today();
+    document.getElementById('kat_vrsta').value='25–50 kg';
+    document.getElementById('kat_prosj').value='';
+  }
+  openModal('modalKat');
+}
+
+function spremiKat(){
+  const datum=document.getElementById('kat_dat').value;
+  const kat=document.getElementById('kat_vrsta').value;
+  const prosj=parseFloat(document.getElementById('kat_prosj').value)||0;
+  const ugId=parseInt(document.getElementById('kat_ugId').value);
+  if(!datum||!kat){alert('Datum i kategorija su obavezni.');return;}
+  if(!db.catHistory)db.catHistory=[];
+  if(editId){
+    const c=db.catHistory.find(x=>x.id==editId);
+    if(c)Object.assign(c,{datum,kat,prosj});
+  } else {
+    db.catHistory.push({id:uid(),ugId,datum,kat,prosj});
+  }
+  save();closeModal('modalKat');renderTreeUgovori();
+}
+
+function obrisiKat(id, ugId){
+  if(!confirm('Obrisati ovaj unos kategorije?'))return;
+  db.catHistory=(db.catHistory||[]).filter(c=>c.id!=id);
+  save();renderTreeUgovori();
+}
+
+function obrisiKatModal(){
+  if(!confirm('Obrisati ovaj unos kategorije?'))return;
+  db.catHistory=(db.catHistory||[]).filter(c=>c.id!=editId);
+  save();closeModal('modalKat');renderTreeUgovori();
 }
 
 // ══════════════════════════════════════════
@@ -746,17 +807,21 @@ function buildUgDetail(ugId){
   }
 
   // Category change history timeline
-  html+=`<div class="card-title" style="font-size:.85rem;margin-bottom:8px">📈 Povijest kategorija težine</div>`;
+  html+=`<div class="flex-between mb-8"><div class="card-title" style="font-size:.85rem;margin-bottom:0">📈 Povijest kategorija težine</div><button class="btn btn-xs btn-primary" onclick="otvoriKat(null,${ugId})">+ Dodaj</button></div>`;
   if(catHist.length){
     const catColors={'25–50 kg':'var(--green)','51–80 kg':'var(--yellow)','81–110 kg':'var(--accent)','110+ kg':'var(--red)'};
     html+=`<div class="timeline mb-16">`;
     catHist.forEach(ch=>{
       const color=catColors[ch.kat]||'var(--blue)';
+      const isManual=ch.src==='manual';
       html+=`<div class="tl-item">
         <div class="tl-dot" style="background:${color}"></div>
         <div class="tl-content">
-          <div class="tl-date">${fmtD(ch.datum)}</div>
-          <div class="tl-text">Ušao u kategoriju <strong>${ch.kat}</strong> &nbsp;|&nbsp; Prosj. ${fmt2(ch.prosj)} kg</div>
+          <div class="tl-date">${fmtD(ch.datum)} ${isManual?'<span style="font-size:.65rem;color:var(--text3)">(ručno)</span>':'<span style="font-size:.65rem;color:var(--text3)">(auto)</span>'}</div>
+          <div class="tl-text" style="display:flex;align-items:center;gap:10px">
+            <span>Ušao u kategoriju <strong>${ch.kat}</strong> &nbsp;|&nbsp; Prosj. ${fmt2(ch.prosj||0)} kg</span>
+            ${isManual?`<button class="btn btn-xs btn-secondary" onclick="otvoriKat('${ch.id}',${ugId})">✏️</button><button class="btn btn-xs btn-danger" onclick="obrisiKat('${ch.id}',${ugId})">🗑</button>`:''}
+          </div>
         </div>
       </div>`;
     });
@@ -808,9 +873,6 @@ function otvoriUg(id){
     document.getElementById('ug_kom').value=u.komU||'';
     document.getElementById('ug_tez').value=u.tezU||'';
     document.getElementById('ug_avg_u').value=u.avgU?fmt2(u.avgU)+' kg':'';
-    document.getElementById('ug_kat_dat').value='';
-    document.getElementById('ug_kat_vrsta').value='';
-    document.getElementById('ug_kat_prosj').value='';
     document.getElementById('ug_nap').value=u.nap||'';
   } else {
     document.getElementById('ug_broj').value=nextBroj();
@@ -819,9 +881,6 @@ function otvoriUg(id){
     document.getElementById('ug_status').value='aktivan';
     ['ug_kom','ug_tez','ug_nap'].forEach(f=>document.getElementById(f).value='');
     document.getElementById('ug_avg_u').value='';
-    document.getElementById('ug_kat_dat').value='';
-    document.getElementById('ug_kat_vrsta').value='';
-    document.getElementById('ug_kat_prosj').value='';
   }
   openModal('modalUg');
 }
@@ -839,26 +898,16 @@ function spremiUg(){
   const komU=parseInt(document.getElementById('ug_kom').value)||0;
   const tezU=parseFloat(document.getElementById('ug_tez').value)||0;
   const nap=document.getElementById('ug_nap').value;
-  const katDat=document.getElementById('ug_kat_dat').value;
-  const katVrsta=document.getElementById('ug_kat_vrsta').value;
-  const katProsj=parseFloat(document.getElementById('ug_kat_prosj').value)||0;
   if(!broj||!datum){alert('Broj ugovora i datum su obavezni.');return;}
   const avgU=komU>0&&tezU>0?tezU/komU:0;
-  // Auto-close if exits equal arrivals
   const komTrenutno=editId!==null?calcKomTrenutno(editId):komU;
   const finalStatus=(komTrenutno===0&&komU>0)?'završen':status;
   if(editId!==null){
     Object.assign(getUg(editId),{broj,datum,status:finalStatus,komU,tezU,avgU,nap});
   } else {
     const isAuto=broj===nextBroj();
-    db.ugovori.push({id:uid(),broj,datum,status:finalStatus,komU,tezU,avgU,nap});
+    db.ugovori.push({id:uid(),broj,datum,status:finalStatus,komU,tezU,avgU,avgS:0,nap});
     if(isAuto)db.nextBroj++;
-  }
-  // If weight category date was filled in, add to catHistory
-  const ugId=editId!==null?editId:db.ugovori[db.ugovori.length-1].id;
-  if(katDat&&katVrsta){
-    if(!db.catHistory)db.catHistory=[];
-    db.catHistory.push({id:uid(),ugId,datum:katDat,kat:katVrsta,prosj:katProsj});
   }
   save();closeModal('modalUg');renderTreeUgovori();renderDash();
 }
