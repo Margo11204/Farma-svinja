@@ -1,0 +1,1397 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Farma Svinja — Đurđevac</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Fraunces:ital,wght@0,300;0,600;0,700;1,300&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0f1117;--bg2:#161b26;--bg3:#1e2535;--panel:#1a2030;--panel2:#212840;
+  --border:#2e3a52;--border2:#3a4a66;
+  --text:#e8edf5;--text2:#9aaccc;--text3:#5a7099;
+  --accent:#e8834a;--accent2:#f0a060;
+  --green:#3db87a;--green2:#0d3d25;--green3:#1a5c38;
+  --red:#e05555;--red2:#3d1212;--red3:#5c2020;
+  --blue:#4a9eff;--blue2:#0d2a4a;--blue3:#1a3d6b;
+  --yellow:#f0c040;--yellow2:#3d3010;
+  --purple:#a78bfa;--purple2:#1e1535;--purple3:#2d1f52;
+  --shadow:0 2px 16px rgba(0,0,0,.4);--shadow-lg:0 8px 40px rgba(0,0,0,.6);
+  --radius:10px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'DM Mono',monospace;background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-direction:column;}
+::-webkit-scrollbar{width:6px;height:6px;}
+::-webkit-scrollbar-track{background:var(--bg2);}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px;}
+
+header{background:var(--bg2);border-bottom:1px solid var(--border);padding:0 32px;height:62px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;}
+header h1{font-family:'Fraunces',serif;font-size:1.25rem;font-weight:600;}
+.subtitle{font-size:.68rem;color:var(--text3);letter-spacing:.1em;text-transform:uppercase;margin-top:2px;}
+.header-date{font-size:.73rem;color:var(--text2);background:var(--bg3);padding:5px 14px;border-radius:20px;border:1px solid var(--border);}
+
+nav{background:var(--bg2);border-bottom:1px solid var(--border);padding:0 28px;display:flex;gap:2px;overflow-x:auto;}
+nav button{background:none;border:none;cursor:pointer;font-family:'DM Mono',monospace;font-size:.76rem;color:var(--text2);padding:13px 16px;border-bottom:2px solid transparent;transition:all .15s;white-space:nowrap;}
+nav button:hover{color:var(--text);background:var(--bg3);}
+nav button.active{color:var(--accent);border-bottom-color:var(--accent);font-weight:500;}
+
+main{flex:1;padding:28px 32px;max-width:1500px;margin:0 auto;width:100%;}
+.section{display:none;}.section.active{display:block;}
+.page-title{font-family:'Fraunces',serif;font-size:1.5rem;font-weight:600;margin-bottom:24px;padding-bottom:16px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;}
+
+.card{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow);}
+.card-title{font-family:'Fraunces',serif;font-size:1rem;font-weight:600;margin-bottom:16px;display:flex;align-items:center;gap:8px;}
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
+.grid-2{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;}
+
+.stat-card{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:18px 20px;}
+.stat-label{font-size:.66rem;text-transform:uppercase;letter-spacing:.1em;color:var(--text3);margin-bottom:6px;}
+.stat-value{font-family:'Fraunces',serif;font-size:1.9rem;font-weight:700;line-height:1;}
+.stat-sub{font-size:.7rem;color:var(--text3);margin-top:5px;}
+.stat-card.green{border-left:3px solid var(--green);}
+.stat-card.orange{border-left:3px solid var(--accent);}
+.stat-card.red{border-left:3px solid var(--red);}
+.stat-card.blue{border-left:3px solid var(--blue);}
+
+/* ── TREE ── */
+.tree{margin-bottom:20px;}
+.tree-group{margin-bottom:12px;}
+.tree-group-header{display:flex;align-items:center;gap:10px;padding:14px 18px;background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);cursor:pointer;user-select:none;transition:all .15s;}
+.tree-group-header:hover{background:var(--panel2);border-color:var(--border2);}
+.tree-group-header.open{border-bottom-left-radius:0;border-bottom-right-radius:0;border-bottom-color:transparent;}
+.tree-chevron{font-size:.8rem;color:var(--text3);transition:transform .2s;flex-shrink:0;}
+.tree-group-header.open .tree-chevron{transform:rotate(90deg);}
+.tree-group-title{font-family:'Fraunces',serif;font-size:1rem;font-weight:600;flex:1;}
+.tree-group-meta{font-size:.72rem;color:var(--text3);}
+.tree-group-body{display:none;border:1px solid var(--border);border-top:none;border-bottom-left-radius:var(--radius);border-bottom-right-radius:var(--radius);background:var(--bg2);}
+.tree-group-body.open{display:block;}
+
+.tree-item{display:flex;align-items:center;gap:10px;padding:11px 18px 11px 36px;border-bottom:1px solid var(--bg3);cursor:pointer;transition:background .12s;}
+.tree-item:last-child{border-bottom:none;}
+.tree-item:hover{background:var(--bg3);}
+.tree-item.open{background:var(--bg3);}
+.tree-item-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+.dot-green{background:var(--green);}
+.dot-red{background:var(--red);}
+.dot-yellow{background:var(--yellow);}
+.tree-item-name{font-size:.82rem;font-weight:500;flex:1;}
+.tree-item-meta{font-size:.7rem;color:var(--text3);}
+.tree-item-chevron{font-size:.75rem;color:var(--text3);transition:transform .2s;}
+.tree-item.open .tree-item-chevron{transform:rotate(90deg);}
+
+.tree-detail{display:none;background:var(--bg);border-bottom:1px solid var(--bg3);padding:20px 20px 20px 36px;}
+.tree-detail.open{display:block;}
+
+/* ── TABLES ── */
+.table-wrap{overflow-x:auto;border-radius:var(--radius);border:1px solid var(--border);}
+table{width:100%;border-collapse:collapse;font-size:.78rem;}
+thead{background:var(--bg3);}
+th{padding:9px 13px;text-align:left;font-size:.65rem;text-transform:uppercase;letter-spacing:.08em;color:var(--text3);font-weight:500;border-bottom:1px solid var(--border);white-space:nowrap;}
+td{padding:9px 13px;border-bottom:1px solid var(--bg3);color:var(--text);vertical-align:middle;}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:var(--bg3);}
+.total-row td{font-weight:600;background:var(--bg3)!important;border-top:2px solid var(--border2);}
+
+/* ── BADGES ── */
+.badge{display:inline-block;padding:2px 9px;border-radius:20px;font-size:.66rem;font-weight:500;}
+.badge-green{background:var(--green2);color:var(--green);border:1px solid var(--green3);}
+.badge-red{background:var(--red2);color:var(--red);border:1px solid var(--red3);}
+.badge-blue{background:var(--blue2);color:var(--blue);border:1px solid var(--blue3);}
+.badge-yellow{background:var(--yellow2);color:var(--yellow);}
+.badge-orange{background:#3d2010;color:var(--accent);}
+.badge-purple{background:var(--purple2);color:var(--purple);border:1px solid var(--purple3);}
+
+.wcat{display:inline-block;padding:3px 9px;border-radius:5px;font-size:.7rem;font-weight:500;}
+.w1{background:#0d2e1a;color:#4dcf8a;border:1px solid #1a5c38;}
+.w2{background:#2e2a0d;color:#f0c040;border:1px solid #4a4010;}
+.w3{background:#2e1a0d;color:#e8834a;border:1px solid #5c3010;}
+.w4{background:#2e0d0d;color:#e05555;border:1px solid #5c1a1a;}
+
+/* ── FORMS ── */
+.form-row{display:grid;gap:14px;}
+.form-row.c2{grid-template-columns:repeat(2,1fr);}
+.form-row.c3{grid-template-columns:repeat(3,1fr);}
+.form-row.c4{grid-template-columns:repeat(4,1fr);}
+.form-group{display:flex;flex-direction:column;gap:5px;}
+.form-group.s2{grid-column:span 2;}
+.form-group.s3{grid-column:span 3;}
+label{font-size:.68rem;text-transform:uppercase;letter-spacing:.07em;color:var(--text2);}
+input,select,textarea{font-family:'DM Mono',monospace;font-size:.82rem;background:var(--bg3);border:1px solid var(--border);border-radius:6px;padding:8px 12px;color:var(--text);transition:border-color .15s;width:100%;}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(232,131,74,.15);}
+input[readonly]{background:var(--bg2);color:var(--text2);cursor:default;}
+input[readonly]:focus{border-color:var(--border);box-shadow:none;}
+select option{background:var(--bg3);}
+textarea{resize:vertical;min-height:70px;}
+
+/* ── BUTTONS ── */
+.btn{font-family:'DM Mono',monospace;font-size:.76rem;padding:8px 16px;border-radius:6px;border:none;cursor:pointer;font-weight:500;transition:all .15s;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;}
+.btn-primary{background:var(--accent);color:#fff;}.btn-primary:hover{background:var(--accent2);}
+.btn-secondary{background:var(--bg3);color:var(--text);border:1px solid var(--border);}.btn-secondary:hover{background:var(--panel2);}
+.btn-danger{background:var(--red2);color:var(--red);border:1px solid var(--red3);}.btn-danger:hover{background:var(--red3);}
+.btn-success{background:var(--green2);color:var(--green);border:1px solid var(--green3);}.btn-success:hover{background:var(--green3);}
+.btn-info{background:var(--blue2);color:var(--blue);border:1px solid var(--blue3);}.btn-info:hover{background:var(--blue3);}
+.btn-sm{padding:5px 12px;font-size:.72rem;}.btn-xs{padding:3px 8px;font-size:.68rem;}
+
+/* ── MODAL ── */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);backdrop-filter:blur(4px);z-index:1000;align-items:center;justify-content:center;padding:20px;}
+.modal-overlay.open{display:flex;}
+.modal{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:28px;width:100%;max-width:700px;box-shadow:var(--shadow-lg);max-height:92vh;overflow-y:auto;}
+.modal.wide{max-width:960px;}
+.modal-title{font-family:'Fraunces',serif;font-size:1.15rem;font-weight:600;margin-bottom:20px;padding-bottom:14px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;}
+.modal-close{background:none;border:none;cursor:pointer;font-size:1.2rem;color:var(--text3);padding:4px;}.modal-close:hover{color:var(--text);}
+.modal-footer{margin-top:20px;padding-top:16px;border-top:1px solid var(--border);display:flex;gap:10px;justify-content:flex-end;}
+.msec{margin-bottom:20px;padding-bottom:20px;border-bottom:1px solid var(--border);}
+.msec:last-child{border-bottom:none;margin-bottom:0;padding-bottom:0;}
+.msec-title{font-size:.7rem;text-transform:uppercase;letter-spacing:.1em;color:var(--text3);margin-bottom:12px;}
+
+/* ── TIMELINE ── */
+.timeline{padding:4px 0;}
+.tl-item{display:flex;gap:14px;padding:8px 0;position:relative;}
+.tl-item:not(:last-child)::before{content:'';position:absolute;left:7px;top:22px;bottom:-8px;width:2px;background:var(--border);}
+.tl-dot{width:16px;height:16px;border-radius:50%;flex-shrink:0;margin-top:2px;border:2px solid var(--bg2);}
+.tl-content{flex:1;}
+.tl-date{font-size:.7rem;color:var(--text3);margin-bottom:2px;}
+.tl-text{font-size:.8rem;color:var(--text);}
+
+/* ── UTILS ── */
+.mt-8{margin-top:8px;}.mt-12{margin-top:12px;}.mt-16{margin-top:16px;}.mt-20{margin-top:20px;}.mt-24{margin-top:24px;}
+.mb-8{margin-bottom:8px;}.mb-12{margin-bottom:12px;}.mb-16{margin-bottom:16px;}.mb-20{margin-bottom:20px;}
+.flex{display:flex;}.flex-between{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;}
+.gap-8{gap:8px;}.gap-12{gap:12px;}
+.text-muted{color:var(--text3);font-size:.76rem;}
+.divider{border:none;border-top:1px solid var(--border);margin:16px 0;}
+.empty-state{text-align:center;padding:32px 20px;color:var(--text3);}
+.empty-state .ico{font-size:2rem;margin-bottom:8px;}
+.tbl-input{font-family:'DM Mono',monospace;font-size:.76rem;background:var(--bg2);border:1px solid var(--border);border-radius:5px;padding:4px 8px;color:var(--text);}
+.tbl-input:focus{outline:none;border-color:var(--accent);}
+
+@media print{header,nav,.btn,button{display:none!important;}.section{display:block!important;}body{background:#fff;color:#000;}}
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>🐷 Farma Svinja — Đurđevac</h1>
+    <div class="subtitle">Sustav upravljanja ugovorima</div>
+  </div>
+  <div style="display:flex;align-items:center;gap:10px">
+    <button class="btn btn-sm" style="background:var(--green2);color:var(--green);border:1px solid var(--green3);font-family:'DM Mono',monospace" onclick="exportData()" title="Spremi sve podatke kao .json datoteku">💾 Izvezi podatke</button>
+    <label class="btn btn-sm" style="background:var(--blue2);color:var(--blue);border:1px solid var(--blue3);font-family:'DM Mono',monospace;cursor:pointer" title="Učitaj podatke iz .json datoteke">📂 Uvezi podatke<input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)"></label>
+    <div class="header-date" id="headerDate"></div>
+  </div>
+</header>
+
+<nav>
+  <button class="active" onclick="showSection('dashboard',this)">📊 Nadzorna ploča</button>
+  <button onclick="showSection('ugovori',this)">📋 Ugovori</button>
+  <button onclick="showSection('hrana',this)">🌽 Hrana</button>
+  <button onclick="showSection('lijekovi',this)">💊 Lijekovi</button>
+  <button onclick="showSection('tezina',this)">⚖️ Težina</button>
+  <button onclick="showSection('izlazi',this)">🚪 Izlazi</button>
+  <button onclick="showSection('izvjestaji',this)">📄 Izvještaji</button>
+</nav>
+
+<main>
+
+<!-- ═══ DASHBOARD ═══ -->
+<div id="sec-dashboard" class="section active">
+  <div class="page-title"><span>Nadzorna ploča</span><span class="text-muted" id="dashDate" style="font-size:.8rem"></span></div>
+  <div class="grid-4 mb-16" id="dashStats"></div>
+  <div class="grid-2 mt-16">
+    <div class="card"><div class="card-title">📋 Aktivni ugovori</div><div id="dashContracts"></div></div>
+    <div class="card"><div class="card-title">💊 Zadnji lijekovi</div><div id="dashMeds"></div></div>
+  </div>
+  <div class="card mt-16"><div class="card-title">🌽 Zadnji obračun hrane</div><div id="dashFeed"></div></div>
+</div>
+
+<!-- ═══ UGOVORI ═══ -->
+<div id="sec-ugovori" class="section">
+  <div class="page-title">
+    Ugovori
+    <button class="btn btn-primary" onclick="otvoriUg(null)">+ Novi ugovor</button>
+  </div>
+  <div id="treeUgovori"></div>
+</div>
+
+<!-- ═══ HRANA ═══ -->
+<div id="sec-hrana" class="section">
+  <div class="page-title">Obračun hrane</div>
+  <div class="card mb-16">
+    <div class="card-title">⚙️ Parametri obračuna</div>
+    <div class="form-row c4">
+      <div class="form-group"><label>Datum od</label><input type="date" id="h_od" onchange="calcDani()"></div>
+      <div class="form-group"><label>Datum do</label><input type="date" id="h_do" onchange="calcDani()"></div>
+      <div class="form-group"><label>Broj dana</label><input type="number" id="h_dani" readonly></div>
+      <div class="form-group"><label>Koeficijent CCM</label><input type="number" id="h_koef" value="0.31" step="0.01"></div>
+    </div>
+  </div>
+  <div class="grid-2 mb-16">
+    <div class="card">
+      <div class="card-title">🏗️ WEDA — stanje silosa</div>
+      <div class="form-row c3">
+        <div class="form-group"><label>STDO 25-50 (kg)</label><input type="number" id="w_25" placeholder="0"></div>
+        <div class="form-group"><label>STDO 45-110 silo 1 (kg)</label><input type="number" id="w_45_1" placeholder="0"></div>
+        <div class="form-group"><label>STDO 45-110 silo 2 (kg)</label><input type="number" id="w_45_2" placeholder="0"></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">📦 Jupiter — stanje zaliha</div>
+      <div class="form-row c2">
+        <div class="form-group"><label>STDO 25-50 Jupiter (kg)</label><input type="number" id="j_25" placeholder="0"></div>
+        <div class="form-group"><label>STDO 45-110 Jupiter (kg)</label><input type="number" id="j_45" placeholder="0"></div>
+      </div>
+    </div>
+  </div>
+  <div class="card mb-16">
+    <div class="card-title flex-between">
+      <span>📝 Očitanja po ugovorima</span>
+      <button class="btn btn-sm btn-secondary" onclick="genHranaRedove()">🔄 Osvježi</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Ugovor</th><th>Dani</th><th>CCM očitano</th><th>CCM kukuruz</th><th>CCM dnevno</th><th>STDO 25-50 (kg)</th><th>STDO 25-50 dnevno</th><th>STDO 45-110 (kg)</th><th>STDO 45-110 dnevno</th><th>MYCOSTOP (kg)</th></tr></thead>
+        <tbody id="tblHranaUnos"></tbody>
+      </table>
+    </div>
+    <div class="mt-16 flex gap-8">
+      <button class="btn btn-primary" onclick="izracunajHranu()">🧮 Izračunaj i spremi</button>
+    </div>
+  </div>
+  <div id="hranaRez" style="display:none">
+    <div class="card mb-16">
+      <div class="card-title">📊 Rezultati obračuna</div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Ugovor</th><th>CCM kukuruz ukupno</th><th>CCM dnevno</th><th>STDO 25-50 ukupno</th><th>STDO 25-50 dnevno</th><th>STDO 45-110 ukupno</th><th>STDO 45-110 dnevno</th></tr></thead>
+        <tbody id="tblHranaRez"></tbody>
+      </table></div>
+    </div>
+    <div class="card mb-16">
+      <div class="card-title">⚖️ WEDA vs Jupiter — razlika</div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Vrsta hrane</th><th>WEDA (kg)</th><th>Jupiter (kg)</th><th>Razlika</th><th>Status</th></tr></thead>
+        <tbody id="tblRazlika"></tbody>
+      </table></div>
+    </div>
+  </div>
+
+  <!-- Hrana evidencija / history tree -->
+  <div class="card">
+    <div class="card-title">📅 Evidencija obračuna hrane</div>
+    <div id="treeHrana"><div class="empty-state"><div class="ico">📅</div><p>Nema spremljenih obračuna.</p></div></div>
+  </div>
+</div>
+
+<!-- ═══ LIJEKOVI ═══ -->
+<div id="sec-lijekovi" class="section">
+  <div class="page-title">
+    Lijekovi
+    <button class="btn btn-primary" onclick="otvoriLij(null)">+ Unesi lijek</button>
+  </div>
+  <!-- Lijekovi tree by contract -->
+  <div id="treeLijekovi"></div>
+</div>
+
+<!-- ═══ TEŽINA ═══ -->
+<div id="sec-tezina" class="section">
+  <div class="page-title">
+    Praćenje težine
+    <button class="btn btn-primary" onclick="otvoriTez(null)">+ Unesi mjerenje</button>
+  </div>
+  <!-- Težina tree by contract -->
+  <div id="treeTezina"></div>
+</div>
+
+<!-- ═══ IZLAZI ═══ -->
+<div id="sec-izlazi" class="section">
+  <div class="page-title">
+    Izlazi svinja
+    <button class="btn btn-primary" onclick="otvoriIzlaz(null)">+ Novi izlaz</button>
+  </div>
+  <p class="text-muted mb-16">Svaki unos ovdje automatski ažurira trenutni broj svinja na ugovoru (Ulaz − Uginulo − Prodano − Zaklano).</p>
+  <div id="treeIzlazi"></div>
+</div>
+
+<!-- ═══ IZVJEŠTAJI ═══ -->
+<div id="sec-izvjestaji" class="section">
+  <div class="page-title">Izvještaji</div>
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title">📄 Tjedni izvještaj (četvrtak)</div>
+      <p class="text-muted mb-16">Sažetak stanja svih aktivnih ugovora.</p>
+      <div class="form-group mb-16"><label>Datum izvještaja</label><input type="date" id="izvj_dat"></div>
+      <button class="btn btn-primary" onclick="genIzvjestaj()">📄 Generiraj</button>
+    </div>
+    <div class="card">
+      <div class="card-title">🌽 Sažetak hrane po periodu</div>
+      <div class="form-row c2 mb-16">
+        <div class="form-group"><label>Od</label><input type="date" id="izvj_od"></div>
+        <div class="form-group"><label>Do</label><input type="date" id="izvj_do"></div>
+      </div>
+      <button class="btn btn-secondary" onclick="genHranaIzvj()">📊 Prikaži</button>
+    </div>
+  </div>
+  <div id="izvjOut" class="card mt-16" style="display:none">
+    <div class="card-title flex-between">
+      <span id="izvjTitle">Izvještaj</span>
+      <button class="btn btn-sm btn-secondary" onclick="window.print()">🖨️ Ispis</button>
+    </div>
+    <div id="izvjSadrzaj"></div>
+  </div>
+</div>
+
+</main>
+
+<!-- ════════════════════════════════════════
+     MODAL — UGOVOR
+════════════════════════════════════════ -->
+<div class="modal-overlay" id="modalUg">
+<div class="modal">
+  <div class="modal-title"><span id="mUgTitle">Ugovor</span><button class="modal-close" onclick="closeModal('modalUg')">✕</button></div>
+  <div class="msec">
+    <div class="msec-title">Osnovni podaci</div>
+    <div class="form-row c3">
+      <div class="form-group"><label>Broj ugovora</label><input type="text" id="ug_broj" placeholder="UG07-26"></div>
+      <div class="form-group"><label>Datum dolaska</label><input type="date" id="ug_datum"></div>
+      <div class="form-group"><label>Status</label>
+        <select id="ug_status"><option value="aktivan">Aktivan</option><option value="završen">Završen</option></select>
+      </div>
+    </div>
+  </div>
+  <div class="msec">
+    <div class="msec-title">Podaci o dolasku</div>
+    <div class="form-row c3">
+      <div class="form-group"><label>Broj komada (ulaz)</label><input type="number" id="ug_kom" placeholder="600" oninput="calcUgAvg()"></div>
+      <div class="form-group"><label>Ukupna težina ulaz (kg)</label><input type="number" id="ug_tez" placeholder="18000" oninput="calcUgAvg()"></div>
+      <div class="form-group"><label>Prosj. težina ulaz (kg)</label><input type="text" id="ug_avg_u" readonly placeholder="auto"></div>
+    </div>
+  </div>
+  <div class="msec">
+    <div class="msec-title">Kategorija težine</div>
+    <div class="form-row c3">
+      <div class="form-group"><label>Datum promjene kategorije</label><input type="date" id="ug_kat_dat"></div>
+      <div class="form-group"><label>Kategorija</label>
+        <select id="ug_kat_vrsta">
+          <option value="">— nije postavljeno —</option>
+          <option value="25–50 kg">25–50 kg</option>
+          <option value="51–80 kg">51–80 kg</option>
+          <option value="81–110 kg">81–110 kg</option>
+          <option value="110+ kg">110+ kg</option>
+        </select>
+      </div>
+      <div class="form-group"><label>Prosj. težina (kg)</label><input type="number" id="ug_kat_prosj" placeholder="0" step="0.01"></div>
+    </div>
+    <p class="text-muted mt-8">Unosi se automatski kao novi zapis u povijest kategorija.</p>
+  </div>
+  <div class="msec">
+    <div class="msec-title">Napomena</div>
+    <div class="form-group"><textarea id="ug_nap" placeholder="Opcionalna napomena..."></textarea></div>
+  </div>
+  <div class="modal-footer">
+    <button class="btn btn-danger btn-sm" id="btnDelUg" onclick="obrisiUg()" style="margin-right:auto;display:none">🗑 Obriši</button>
+    <button class="btn btn-secondary" onclick="closeModal('modalUg')">Odustani</button>
+    <button class="btn btn-primary" onclick="spremiUg()">💾 Spremi</button>
+  </div>
+</div>
+</div>
+
+<!-- ════════════════════════════════════════
+     MODAL — LIJEK
+════════════════════════════════════════ -->
+<div class="modal-overlay" id="modalLij">
+<div class="modal">
+  <div class="modal-title"><span id="mLijTitle">Unos lijeka</span><button class="modal-close" onclick="closeModal('modalLij')">✕</button></div>
+  <div class="form-row c2">
+    <div class="form-group"><label>Datum</label><input type="date" id="lij_dat"></div>
+    <div class="form-group"><label>Ugovor</label><select id="lij_ug"></select></div>
+    <div class="form-group"><label>Naziv lijeka</label><input type="text" id="lij_naziv" placeholder="Naziv lijeka"></div>
+    <div class="form-group"><label>Doza (g)</label><input type="number" id="lij_doza" placeholder="500"></div>
+    <div class="form-group s2"><label>Napomena</label><input type="text" id="lij_nap" placeholder="Opcionalno"></div>
+  </div>
+  <div class="modal-footer">
+    <button class="btn btn-danger btn-sm" id="btnDelLij" onclick="obrisiLij()" style="margin-right:auto;display:none">🗑 Obriši</button>
+    <button class="btn btn-secondary" onclick="closeModal('modalLij')">Odustani</button>
+    <button class="btn btn-primary" onclick="spremiLij()">💾 Spremi</button>
+  </div>
+</div>
+</div>
+
+<!-- ════════════════════════════════════════
+     MODAL — TEŽINA
+════════════════════════════════════════ -->
+<div class="modal-overlay" id="modalTez">
+<div class="modal">
+  <div class="modal-title"><span id="mTezTitle">Mjerenje težine</span><button class="modal-close" onclick="closeModal('modalTez')">✕</button></div>
+  <div class="form-row c3">
+    <div class="form-group"><label>Datum (četvrtak)</label><input type="date" id="tez_dat"></div>
+    <div class="form-group"><label>Ugovor</label><select id="tez_ug" onchange="prefillTez()"></select></div>
+    <div class="form-group"><label>Broj komada</label><input type="number" id="tez_kom" placeholder="0" oninput="calcTezAvg()"></div>
+    <div class="form-group"><label>Ukupna težina (kg)</label><input type="number" id="tez_ukupno" placeholder="0" oninput="calcTezAvg()"></div>
+    <div class="form-group"><label>Prosj. težina (kg)</label><input type="text" id="tez_prosj" readonly placeholder="auto"></div>
+    <div class="form-group"><label>Kategorija</label><input type="text" id="tez_kat" readonly placeholder="auto"></div>
+  </div>
+  <div class="form-group mt-12"><label>Napomena</label><input type="text" id="tez_nap" placeholder="Opcionalno"></div>
+  <div class="modal-footer">
+    <button class="btn btn-danger btn-sm" id="btnDelTez" onclick="obrisiTez()" style="margin-right:auto;display:none">🗑 Obriši</button>
+    <button class="btn btn-secondary" onclick="closeModal('modalTez')">Odustani</button>
+    <button class="btn btn-primary" onclick="spremiTez()">💾 Spremi</button>
+  </div>
+</div>
+</div>
+
+<!-- ════════════════════════════════════════
+     MODAL — IZLAZ
+════════════════════════════════════════ -->
+<div class="modal-overlay" id="modalIzlaz">
+<div class="modal">
+  <div class="modal-title"><span id="mIzlazTitle">Unos izlaza</span><button class="modal-close" onclick="closeModal('modalIzlaz')">✕</button></div>
+  <div class="form-row c2">
+    <div class="form-group"><label>Datum</label><input type="date" id="iz_dat"></div>
+    <div class="form-group"><label>Ugovor</label><select id="iz_ug" onchange="izlazUpdateInfo()"></select></div>
+    <div class="form-group"><label>Vrsta izlaza</label>
+      <select id="iz_vrsta" onchange="izlazUpdateInfo()">
+        <option value="uginulo">🪦 Uginulo (prirodna smrt)</option>
+        <option value="prodano">💰 Prodano (kupcu)</option>
+        <option value="zaklano">🔪 Zaklano (klanje)</option>
+      </select>
+    </div>
+    <div class="form-group"><label>Broj komada</label><input type="number" id="iz_kom" placeholder="0" oninput="izlazUpdateInfo()"></div>
+    <div class="form-group s2">
+      <label>Trenutno na ugovoru (prije ovog izlaza)</label>
+      <input type="text" id="iz_info" readonly placeholder="odaberi ugovor">
+    </div>
+    <div class="form-group s2"><label>Napomena</label><input type="text" id="iz_nap" placeholder="Opcionalno"></div>
+  </div>
+  <div class="modal-footer">
+    <button class="btn btn-danger btn-sm" id="btnDelIz" onclick="obrisiIzlaz()" style="margin-right:auto;display:none">🗑 Obriši</button>
+    <button class="btn btn-secondary" onclick="closeModal('modalIzlaz')">Odustani</button>
+    <button class="btn btn-primary" onclick="spremiIzlaz()">💾 Spremi</button>
+  </div>
+</div>
+</div>
+
+<script>
+// ══════════════════════════════════════════
+// DB
+// ══════════════════════════════════════════
+let db={ugovori:[],lijekovi:[],tezina:[],hrana:[],izlazi:[],nextBroj:7,nextGod:26};
+let editId=null;
+const STORE='farma_db_v5';
+function save(){try{localStorage.setItem(STORE,JSON.stringify(db));}catch(e){}}
+function load(){try{const s=localStorage.getItem(STORE);if(s)db=JSON.parse(s);}catch(e){}}
+
+// ══════════════════════════════════════════
+// UTILS
+// ══════════════════════════════════════════
+const fmt=n=>Math.round(n).toLocaleString('hr-HR');
+const fmt2=n=>parseFloat(n).toFixed(2);
+const fmtD=d=>{if(!d)return'—';const[y,m,day]=d.split('-');return`${day}.${m}.${y}`;};
+const today=()=>new Date().toISOString().split('T')[0];
+const uid=()=>Date.now()+Math.floor(Math.random()*9999);
+function wcat(a){
+  if(!a||a<=0)return{l:'—',c:''};
+  if(a<=50)return{l:'25–50 kg',c:'w1'};
+  if(a<=80)return{l:'51–80 kg',c:'w2'};
+  if(a<=110)return{l:'81–110 kg',c:'w3'};
+  return{l:'110+ kg',c:'w4'};
+}
+const getUg=id=>db.ugovori.find(u=>u.id===id);
+const activeUg=()=>db.ugovori.filter(u=>u.status==='aktivan');
+const closedUg=()=>db.ugovori.filter(u=>u.status==='završen');
+const nextBroj=()=>'UG'+String(db.nextBroj).padStart(2,'0')+'-'+String(db.nextGod).padStart(2,'0');
+
+// Calculate current pig count from arrivals minus all exits
+function calcKomTrenutno(ugId){
+  const u=getUg(ugId);if(!u)return 0;
+  const izlazi=db.izlazi.filter(i=>i.ugId===ugId);
+  const totalOut=izlazi.reduce((s,i)=>s+(i.kom||0),0);
+  return Math.max(0,(u.komU||0)-totalOut);
+}
+
+// Totals by exit type for a contract
+function exitTotals(ugId){
+  const iz=db.izlazi.filter(i=>i.ugId===ugId);
+  return{
+    uginulo:iz.filter(i=>i.vrsta==='uginulo').reduce((s,i)=>s+(i.kom||0),0),
+    prodano:iz.filter(i=>i.vrsta==='prodano').reduce((s,i)=>s+(i.kom||0),0),
+    zaklano:iz.filter(i=>i.vrsta==='zaklano').reduce((s,i)=>s+(i.kom||0),0),
+  };
+}
+function fillSel(id){
+  const s=document.getElementById(id);
+  s.innerHTML=activeUg().map(u=>`<option value="${u.id}">${u.broj}</option>`).join('');
+}
+
+// Feed totals per contract
+function feedTotalsForUg(ugId){
+  let ccm=0,s25=0,s45=0;
+  db.hrana.forEach(h=>{
+    const r=h.rows&&h.rows.find(r=>r.ugId===ugId);
+    if(r){ccm+=r.ck||0;s25+=r.s25||0;s45+=r.s45||0;}
+  });
+  return{ccm,s25,s45};
+}
+
+// Category change history for a contract (auto from tezina + manual from catHistory)
+function catHistory(ugId){
+  const records=db.tezina.filter(t=>t.ugId===ugId).sort((a,b)=>new Date(a.datum)-new Date(b.datum));
+  const autoHistory=[];let lastCat='';
+  records.forEach(r=>{if(r.kat&&r.kat!==lastCat){autoHistory.push({datum:r.datum,kat:r.kat,prosj:r.prosj,src:'auto'});lastCat=r.kat;}});
+  const manual=(db.catHistory||[]).filter(c=>c.ugId===ugId).map(c=>({...c,src:'manual'}));
+  // Merge and sort by date, deduplicate same date+kat
+  const all=[...autoHistory,...manual].sort((a,b)=>new Date(a.datum)-new Date(b.datum));
+  const seen=new Set();const merged=[];
+  all.forEach(c=>{const key=c.datum+'_'+c.kat;if(!seen.has(key)){seen.add(key);merged.push(c);}});
+  return merged;
+}
+
+// ══════════════════════════════════════════
+// NAV
+// ══════════════════════════════════════════
+function showSection(id,btn){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+  document.getElementById('sec-'+id).classList.add('active');
+  if(btn)btn.classList.add('active');
+  if(id==='dashboard')renderDash();
+  if(id==='ugovori')renderTreeUgovori();
+  if(id==='hrana'){genHranaRedove();renderTreeHrana();}
+  if(id==='lijekovi')renderTreeLijekovi();
+  if(id==='tezina')renderTreeTezina();
+  if(id==='izlazi')renderTreeIzlazi();
+}
+
+// ══════════════════════════════════════════
+// EXPORT / IMPORT
+// ══════════════════════════════════════════
+function exportData(){
+  const json=JSON.stringify(db,null,2);
+  const blob=new Blob([json],{type:'application/json'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  const dd=String(new Date().getDate()).padStart(2,'0');
+  const mm=String(new Date().getMonth()+1).padStart(2,'0');
+  const yyyy=new Date().getFullYear();
+  a.href=url;
+  a.download=`farma_podaci_${dd}_${mm}_${yyyy}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function importData(event){
+  const file=event.target.files[0];
+  if(!file)return;
+  const reader=new FileReader();
+  reader.onload=function(e){
+    try{
+      const imported=JSON.parse(e.target.result);
+      if(!imported.ugovori){alert('Nevažeća datoteka — nije ispravni format podataka farme.');return;}
+      if(!confirm(`Uvoz će zamijeniti sve trenutne podatke.\n\nNađeno: ${imported.ugovori.length} ugovora, ${(imported.lijekovi||[]).length} lijekova, ${(imported.tezina||[]).length} mjerenja, ${(imported.izlazi||[]).length} izlaza.\n\nNastaviti?`))return;
+      db=imported;
+      // Ensure new arrays exist for older exports
+      if(!db.izlazi)db.izlazi=[];
+      if(!db.catHistory)db.catHistory=[];
+      if(!db.hrana)db.hrana=[];
+      save();
+      renderDash();
+      alert('✅ Podaci uspješno uvezeni!');
+    } catch(err){
+      alert('Greška pri čitanju datoteke. Provjerite je li datoteka ispravna.');
+    }
+  };
+  reader.readAsText(file);
+  // Reset input so same file can be imported again
+  event.target.value='';
+}
+
+// ══════════════════════════════════════════
+// MODAL
+// ══════════════════════════════════════════
+function openModal(id){document.getElementById(id).classList.add('open');}
+function closeModal(id){document.getElementById(id).classList.remove('open');editId=null;}
+
+// ══════════════════════════════════════════
+// TREE HELPERS
+// ══════════════════════════════════════════
+function toggleGroup(id){
+  const h=document.getElementById('gh_'+id);
+  const b=document.getElementById('gb_'+id);
+  h.classList.toggle('open');
+  b.classList.toggle('open');
+}
+function toggleItem(id){
+  const el=document.getElementById('ti_'+id);
+  const det=document.getElementById('td_'+id);
+  el.classList.toggle('open');
+  det.classList.toggle('open');
+}
+
+// ══════════════════════════════════════════
+// UGOVORI TREE
+// ══════════════════════════════════════════
+function renderTreeUgovori(){
+  const cont=document.getElementById('treeUgovori');
+  const active=activeUg();
+  const closed=closedUg();
+  let html='';
+
+  // Active group
+  html+=`<div class="tree-group">
+    <div class="tree-group-header" id="gh_aktivan" onclick="toggleGroup('aktivan')">
+      <span class="tree-chevron">▶</span>
+      <span class="tree-group-title">📋 Aktivni ugovori</span>
+      <span class="tree-group-meta">${active.length} ugovora</span>
+      <button class="btn btn-xs btn-primary" style="margin-left:auto" onclick="event.stopPropagation();otvoriUg(null)">+ Novi</button>
+    </div>
+    <div class="tree-group-body" id="gb_aktivan">`;
+
+  if(!active.length){
+    html+=`<div class="empty-state" style="padding:24px"><p>Nema aktivnih ugovora.</p></div>`;
+  } else {
+    active.forEach(u=>{
+      const a=u.avgS||u.avgU;const cat=wcat(a);
+      const komTrenutno=calcKomTrenutno(u.id);
+      html+=`<div class="tree-item" id="ti_${u.id}" onclick="toggleItem(${u.id})">
+        <span class="tree-item-dot dot-green"></span>
+        <span class="tree-item-name">${u.broj}</span>
+        <span class="tree-item-meta">Dolazak: ${fmtD(u.datum)} &nbsp;|&nbsp; ${komTrenutno} kom. &nbsp;|&nbsp; ${a?fmt2(a)+' kg':'—'} &nbsp;|&nbsp; ${cat.c?`<span class="wcat ${cat.c}" style="font-size:.65rem">${cat.l}</span>`:'—'}</span>
+        <button class="btn btn-xs btn-secondary" style="margin-left:auto;flex-shrink:0" onclick="event.stopPropagation();otvoriUg(${u.id})">✏️ Uredi</button>
+        <span class="tree-item-chevron">▶</span>
+      </div>
+      <div class="tree-detail" id="td_${u.id}">${buildUgDetail(u.id)}</div>`;
+    });
+  }
+  html+=`</div></div>`;
+
+  // Closed group
+  html+=`<div class="tree-group mt-12">
+    <div class="tree-group-header" id="gh_zakljuceni" onclick="toggleGroup('zakljuceni')">
+      <span class="tree-chevron">▶</span>
+      <span class="tree-group-title">🔒 Zaključeni ugovori</span>
+      <span class="tree-group-meta">${closed.length} ugovora</span>
+    </div>
+    <div class="tree-group-body" id="gb_zakljuceni">`;
+
+  if(!closed.length){
+    html+=`<div class="empty-state" style="padding:24px"><p>Nema zaključenih ugovora.</p></div>`;
+  } else {
+    closed.forEach(u=>{
+      const a=u.avgS||u.avgU;const cat=wcat(a);
+      html+=`<div class="tree-item" id="ti_c${u.id}" onclick="toggleItem('c'+${u.id})">
+        <span class="tree-item-dot dot-red"></span>
+        <span class="tree-item-name">${u.broj}</span>
+        <span class="tree-item-meta">Dolazak: ${fmtD(u.datum)} &nbsp;|&nbsp; Zaključen &nbsp;|&nbsp; ${cat.c?`<span class="wcat ${cat.c}" style="font-size:.65rem">${cat.l}</span>`:'—'}</span>
+        <button class="btn btn-xs btn-secondary" style="margin-left:auto;flex-shrink:0" onclick="event.stopPropagation();otvoriUg(${u.id})">✏️ Uredi</button>
+        <span class="tree-item-chevron">▶</span>
+      </div>
+      <div class="tree-detail" id="td_c${u.id}">${buildUgDetail(u.id)}</div>`;
+    });
+  }
+  html+=`</div></div>`;
+  cont.innerHTML=html;
+}
+
+function buildUgDetail(ugId){
+  const u=getUg(ugId);if(!u)return'';
+  const a=u.avgS||u.avgU;const cat=wcat(a);
+  const lij=db.lijekovi.filter(l=>l.ugId===ugId).sort((a,b)=>new Date(a.datum)-new Date(b.datum));
+  const tez=db.tezina.filter(t=>t.ugId===ugId).sort((a,b)=>new Date(a.datum)-new Date(b.datum));
+  const feed=feedTotalsForUg(ugId);
+  const catHist=catHistory(ugId);
+  const komTrenutno=calcKomTrenutno(ugId);
+  const exits=exitTotals(ugId);
+  const izlaziRec=db.izlazi.filter(i=>i.ugId===ugId).sort((a,b)=>new Date(b.datum)-new Date(a.datum));
+
+  // Stats row
+  let html=`<div class="grid-4 mb-16" style="padding-top:4px">
+    <div class="stat-card green"><div class="stat-label">Kom. trenutno</div><div class="stat-value">${komTrenutno}</div><div class="stat-sub">Ulaz: ${u.komU||'—'}</div></div>
+    <div class="stat-card blue"><div class="stat-label">Prosj. težina</div><div class="stat-value" style="font-size:1.3rem">${a?fmt2(a)+' kg':'—'}</div><div class="stat-sub">${cat.l||'—'}</div></div>
+    <div class="stat-card red"><div class="stat-label">Uginulo / Prodano / Zaklano</div><div class="stat-value" style="font-size:1.1rem">${exits.uginulo} / ${exits.prodano} / ${exits.zaklano}</div><div class="stat-sub">Ukupno izlaza: ${exits.uginulo+exits.prodano+exits.zaklano}</div></div>
+    <div class="stat-card orange"><div class="stat-label">Hrana ukupno (CCM)</div><div class="stat-value" style="font-size:1.1rem">${fmt(feed.ccm)} kg</div><div class="stat-sub">S25: ${fmt(feed.s25)} kg &nbsp;|&nbsp; S45: ${fmt(feed.s45)} kg</div></div>
+  </div>`;
+
+  // Exits history
+  if(izlaziRec.length){
+    const vrstaLabel={uginulo:'🪦 Uginulo',prodano:'💰 Prodano',zaklano:'🔪 Zaklano'};
+    const vrstaBadge={uginulo:'badge-red',prodano:'badge-green',zaklano:'badge-purple'};
+    html+=`<div class="card-title" style="font-size:.85rem;margin-bottom:8px">🚪 Povijest izlaza</div>
+    <div class="table-wrap mb-16"><table>
+      <thead><tr><th>Datum</th><th>Vrsta</th><th>Komada</th><th>Napomena</th></tr></thead>
+      <tbody>${izlaziRec.map(i=>`<tr>
+        <td>${fmtD(i.datum)}</td>
+        <td><span class="badge ${vrstaBadge[i.vrsta]}">${vrstaLabel[i.vrsta]}</span></td>
+        <td>${fmt(i.kom)}</td><td>${i.nap||'—'}</td>
+      </tr>`).join('')}</tbody>
+    </table></div>`;
+  } else {
+    html+=`<p class="text-muted mb-16">Nema zabilježenih izlaza.</p>`;
+  }
+
+  // Feed consumed table
+  const ugHranaRows=db.hrana.filter(h=>h.rows&&h.rows.some(r=>r.ugId===ugId));
+  if(ugHranaRows.length){
+    html+=`<div class="card-title" style="font-size:.85rem;margin-bottom:8px">🌽 Potrošnja hrane po obračunima</div>
+    <div class="table-wrap mb-16"><table>
+      <thead><tr><th>Period</th><th>Dana</th><th>CCM kukuruz</th><th>CCM dnevno</th><th>STDO 25-50</th><th>STDO 25-50 dnevno</th><th>STDO 45-110</th><th>STDO 45-110 dnevno</th></tr></thead>
+      <tbody>${ugHranaRows.map(h=>{
+        const r=h.rows.find(r=>r.ugId===ugId);
+        if(!r)return'';
+        return`<tr><td>${fmtD(h.od)} — ${fmtD(h.do)}</td><td>${h.dani}</td><td>${fmt(r.ck||0)} kg</td><td>${fmt(r.cd||0)} kg</td><td>${fmt(r.s25||0)} kg</td><td>${fmt(r.s25d||0)} kg</td><td>${fmt(r.s45||0)} kg</td><td>${fmt(r.s45d||0)} kg</td></tr>`;
+      }).join('')}
+      <tr class="total-row"><td colspan="2">UKUPNO</td><td>${fmt(feed.ccm)} kg</td><td>—</td><td>${fmt(feed.s25)} kg</td><td>—</td><td>${fmt(feed.s45)} kg</td><td>—</td></tr>
+      </tbody></table></div>`;
+  } else {
+    html+=`<p class="text-muted mb-16">Nema zabilježene potrošnje hrane.</p>`;
+  }
+
+  // Category change history timeline
+  html+=`<div class="card-title" style="font-size:.85rem;margin-bottom:8px">📈 Povijest kategorija težine</div>`;
+  if(catHist.length){
+    const catColors={'25–50 kg':'var(--green)','51–80 kg':'var(--yellow)','81–110 kg':'var(--accent)','110+ kg':'var(--red)'};
+    html+=`<div class="timeline mb-16">`;
+    catHist.forEach(ch=>{
+      const color=catColors[ch.kat]||'var(--blue)';
+      html+=`<div class="tl-item">
+        <div class="tl-dot" style="background:${color}"></div>
+        <div class="tl-content">
+          <div class="tl-date">${fmtD(ch.datum)}</div>
+          <div class="tl-text">Ušao u kategoriju <strong>${ch.kat}</strong> &nbsp;|&nbsp; Prosj. ${fmt2(ch.prosj)} kg</div>
+        </div>
+      </div>`;
+    });
+    html+=`</div>`;
+  } else {
+    html+=`<p class="text-muted mb-16">Nema zabilježenih promjena kategorije.</p>`;
+  }
+
+  // Weekly weight measurements
+  if(tez.length){
+    html+=`<div class="card-title" style="font-size:.85rem;margin-bottom:8px">⚖️ Tjedna mjerenja</div>
+    <div class="table-wrap mb-16"><table>
+      <thead><tr><th>Datum</th><th>Kom.</th><th>Ukupno kg</th><th>Prosj. kg</th><th>Kategorija</th><th>Uginulo</th><th>Prodano</th><th>Zaklano</th></tr></thead>
+      <tbody>${tez.map(t=>{const tc=wcat(t.prosj);return`<tr>
+        <td>${fmtD(t.datum)}</td><td>${fmt(t.kom)}</td><td>${fmt(t.ukupno)}</td><td>${fmt2(t.prosj)}</td>
+        <td><span class="wcat ${tc.c}">${tc.l}</span></td>
+        <td>${t.ugin||0}</td><td>${t.prod||0}</td><td>${t.zakl||0}</td>
+      </tr>`;}).join('')}</tbody>
+    </table></div>`;
+  }
+
+  // Medicine
+  if(lij.length){
+    html+=`<div class="card-title" style="font-size:.85rem;margin-bottom:8px">💊 Lijekovi (${lij.length})</div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Datum</th><th>Lijek</th><th>Doza (g)</th><th>Napomena</th></tr></thead>
+      <tbody>${lij.map(l=>`<tr><td>${fmtD(l.datum)}</td><td>${l.naziv}</td><td>${fmt(l.doza)}</td><td>${l.nap||'—'}</td></tr>`).join('')}</tbody>
+    </table></div>`;
+  } else {
+    html+=`<p class="text-muted">Nema zabilježenih lijekova.</p>`;
+  }
+  return html;
+}
+
+// ══════════════════════════════════════════
+// UGOVOR CRUD
+// ══════════════════════════════════════════
+function otvoriUg(id){
+  editId=id;
+  const isEdit=id!==null;
+  document.getElementById('mUgTitle').textContent=isEdit?'Uredi ugovor':'Novi ugovor';
+  document.getElementById('btnDelUg').style.display=isEdit?'inline-flex':'none';
+  if(isEdit){
+    const u=getUg(id);
+    document.getElementById('ug_broj').value=u.broj;
+    document.getElementById('ug_broj').readOnly=true;
+    document.getElementById('ug_datum').value=u.datum||'';
+    document.getElementById('ug_status').value=u.status||'aktivan';
+    document.getElementById('ug_kom').value=u.komU||'';
+    document.getElementById('ug_tez').value=u.tezU||'';
+    document.getElementById('ug_avg_u').value=u.avgU?fmt2(u.avgU)+' kg':'';
+    document.getElementById('ug_kat_dat').value='';
+    document.getElementById('ug_kat_vrsta').value='';
+    document.getElementById('ug_kat_prosj').value='';
+    document.getElementById('ug_nap').value=u.nap||'';
+  } else {
+    document.getElementById('ug_broj').value=nextBroj();
+    document.getElementById('ug_broj').readOnly=false;
+    document.getElementById('ug_datum').value=today();
+    document.getElementById('ug_status').value='aktivan';
+    ['ug_kom','ug_tez','ug_nap'].forEach(f=>document.getElementById(f).value='');
+    document.getElementById('ug_avg_u').value='';
+    document.getElementById('ug_kat_dat').value='';
+    document.getElementById('ug_kat_vrsta').value='';
+    document.getElementById('ug_kat_prosj').value='';
+  }
+  openModal('modalUg');
+}
+
+function calcUgAvg(){
+  const k=parseFloat(document.getElementById('ug_kom').value)||0;
+  const t=parseFloat(document.getElementById('ug_tez').value)||0;
+  document.getElementById('ug_avg_u').value=(k>0&&t>0)?fmt2(t/k)+' kg':'';
+}
+
+function spremiUg(){
+  const broj=document.getElementById('ug_broj').value.trim();
+  const datum=document.getElementById('ug_datum').value;
+  const status=document.getElementById('ug_status').value;
+  const komU=parseInt(document.getElementById('ug_kom').value)||0;
+  const tezU=parseFloat(document.getElementById('ug_tez').value)||0;
+  const nap=document.getElementById('ug_nap').value;
+  const katDat=document.getElementById('ug_kat_dat').value;
+  const katVrsta=document.getElementById('ug_kat_vrsta').value;
+  const katProsj=parseFloat(document.getElementById('ug_kat_prosj').value)||0;
+  if(!broj||!datum){alert('Broj ugovora i datum su obavezni.');return;}
+  const avgU=komU>0&&tezU>0?tezU/komU:0;
+  // Auto-close if exits equal arrivals
+  const komTrenutno=editId!==null?calcKomTrenutno(editId):komU;
+  const finalStatus=(komTrenutno===0&&komU>0)?'završen':status;
+  if(editId!==null){
+    Object.assign(getUg(editId),{broj,datum,status:finalStatus,komU,tezU,avgU,nap});
+  } else {
+    const isAuto=broj===nextBroj();
+    db.ugovori.push({id:uid(),broj,datum,status:finalStatus,komU,tezU,avgU,nap});
+    if(isAuto)db.nextBroj++;
+  }
+  // If weight category date was filled in, add to catHistory
+  const ugId=editId!==null?editId:db.ugovori[db.ugovori.length-1].id;
+  if(katDat&&katVrsta){
+    if(!db.catHistory)db.catHistory=[];
+    db.catHistory.push({id:uid(),ugId,datum:katDat,kat:katVrsta,prosj:katProsj});
+  }
+  save();closeModal('modalUg');renderTreeUgovori();renderDash();
+}
+
+function obrisiUg(){
+  if(!confirm('Obrisati ugovor i sve povezane podatke?'))return;
+  db.ugovori=db.ugovori.filter(u=>u.id!==editId);
+  db.lijekovi=db.lijekovi.filter(l=>l.ugId!==editId);
+  db.tezina=db.tezina.filter(t=>t.ugId!==editId);
+  save();closeModal('modalUg');renderTreeUgovori();renderDash();
+}
+
+// ══════════════════════════════════════════
+// HRANA
+// ══════════════════════════════════════════
+function calcDani(){
+  const od=document.getElementById('h_od').value,doo=document.getElementById('h_do').value;
+  if(od&&doo){const d=Math.round((new Date(doo)-new Date(od))/86400000)+1;document.getElementById('h_dani').value=d>0?d:'';}
+}
+function genHranaRedove(){
+  const active=activeUg();const gd=document.getElementById('h_dani').value||7;
+  const tbody=document.getElementById('tblHranaUnos');
+  if(!active.length){tbody.innerHTML='<tr><td colspan="10" class="text-muted" style="padding:16px;text-align:center">Nema aktivnih ugovora.</td></tr>';return;}
+  tbody.innerHTML=active.map(u=>`<tr>
+    <td><strong>${u.broj}</strong></td>
+    <td><input class="tbl-input" id="hd_${u.id}" type="number" value="${gd}" style="width:60px" oninput="liveRow(${u.id})"></td>
+    <td><input class="tbl-input" id="hccm_${u.id}" type="number" placeholder="0" style="width:110px" oninput="liveRow(${u.id})"></td>
+    <td id="hck_${u.id}" class="text-muted">—</td><td id="hcd_${u.id}" class="text-muted">—</td>
+    <td><input class="tbl-input" id="hs25_${u.id}" type="number" placeholder="0" style="width:100px" oninput="liveRow(${u.id})"></td>
+    <td id="hs25d_${u.id}" class="text-muted">—</td>
+    <td><input class="tbl-input" id="hs45_${u.id}" type="number" placeholder="0" style="width:100px" oninput="liveRow(${u.id})"></td>
+    <td id="hs45d_${u.id}" class="text-muted">—</td>
+    <td><input class="tbl-input" id="hmyco_${u.id}" type="number" placeholder="0" style="width:80px"></td>
+  </tr>`).join('');
+}
+function liveRow(id){
+  const k=parseFloat(document.getElementById('h_koef').value)||0.31;
+  const d=parseInt(document.getElementById('hd_'+id)?.value)||1;
+  const ccm=parseFloat(document.getElementById('hccm_'+id)?.value)||0;
+  const s25=parseFloat(document.getElementById('hs25_'+id)?.value)||0;
+  const s45=parseFloat(document.getElementById('hs45_'+id)?.value)||0;
+  const ck=Math.round(ccm*k);
+  document.getElementById('hck_'+id).textContent=fmt(ck)+' kg';
+  document.getElementById('hcd_'+id).textContent=fmt(Math.round(ck/d))+' kg';
+  document.getElementById('hs25d_'+id).textContent=fmt(Math.round(s25/d))+' kg';
+  document.getElementById('hs45d_'+id).textContent=fmt(Math.round(s45/d))+' kg';
+}
+function izracunajHranu(){
+  const dani=parseInt(document.getElementById('h_dani').value)||7;
+  const k=parseFloat(document.getElementById('h_koef').value)||0.31;
+  const w25=parseFloat(document.getElementById('w_25').value)||0;
+  const w45a=parseFloat(document.getElementById('w_45_1').value)||0;
+  const w45b=parseFloat(document.getElementById('w_45_2').value)||0;
+  const j25=parseFloat(document.getElementById('j_25').value)||0;
+  const j45=parseFloat(document.getElementById('j_45').value)||0;
+  const active=activeUg();
+  let tCCM=0,tS25=0,tS45=0;const rows=[];
+  active.forEach(u=>{
+    const d=parseInt(document.getElementById('hd_'+u.id)?.value)||dani;
+    const ccm=parseFloat(document.getElementById('hccm_'+u.id)?.value)||0;
+    const s25=parseFloat(document.getElementById('hs25_'+u.id)?.value)||0;
+    const s45=parseFloat(document.getElementById('hs45_'+u.id)?.value)||0;
+    const ck=Math.round(ccm*k);const cd=d?Math.round(ck/d):0;
+    const s25d=d?Math.round(s25/d):0;const s45d=d?Math.round(s45/d):0;
+    tCCM+=ck;tS25+=s25;tS45+=s45;
+    rows.push({ugId:u.id,b:u.broj,ck,cd,s25,s25d,s45,s45d});
+  });
+  document.getElementById('hranaRez').style.display='block';
+  document.getElementById('tblHranaRez').innerHTML=rows.map(r=>`<tr>
+    <td><strong>${r.b}</strong></td><td>${fmt(r.ck)} kg</td><td>${fmt(r.cd)} kg</td>
+    <td>${fmt(r.s25)} kg</td><td>${fmt(r.s25d)} kg</td><td>${fmt(r.s45)} kg</td><td>${fmt(r.s45d)} kg</td>
+  </tr>`).join('')+`<tr class="total-row">
+    <td>UKUPNO</td><td>${fmt(tCCM)} kg</td><td>${fmt(Math.round(tCCM/dani))} kg</td>
+    <td>${fmt(tS25)} kg</td><td>${fmt(Math.round(tS25/dani))} kg</td>
+    <td>${fmt(tS45)} kg</td><td>${fmt(Math.round(tS45/dani))} kg</td>
+  </tr>`;
+  const w45=w45a+w45b;const r25=j25-w25;const r45=j45-w45;
+  const ok='<span class="badge badge-green">OK ✓</span>';
+  const provjeri='<span class="badge badge-orange">Provjeri</span>';
+  document.getElementById('tblRazlika').innerHTML=`
+    <tr><td>STDO 25-50</td><td>${fmt(w25)} kg</td><td>${fmt(j25)} kg</td>
+      <td style="color:${Math.abs(r25)<1?'var(--green)':'var(--accent)'};font-weight:600">${fmt(r25)} kg</td><td>${Math.abs(r25)<1?ok:provjeri}</td></tr>
+    <tr><td>STDO 45-110 (silo 1: ${fmt(w45a)} + silo 2: ${fmt(w45b)})</td><td>${fmt(w45)} kg</td><td>${fmt(j45)} kg</td>
+      <td style="color:${Math.abs(r45)<1?'var(--green)':'var(--accent)'};font-weight:600">${fmt(r45)} kg</td><td>${Math.abs(r45)<1?ok:provjeri}</td></tr>`;
+  const od=document.getElementById('h_od').value,doo=document.getElementById('h_do').value;
+  if(od&&doo){
+    db.hrana.push({id:uid(),datum:today(),od,do:doo,dani,k,tCCM,tS25,tS45,rows,
+      weda:{s25:w25,s45_1:w45a,s45_2:w45b},jupiter:{s25:j25,s45:j45}});
+    save();renderTreeHrana();renderDash();
+  }
+}
+
+function renderTreeHrana(){
+  const cont=document.getElementById('treeHrana');
+  if(!db.hrana.length){cont.innerHTML='<div class="empty-state"><div class="ico">📅</div><p>Nema spremljenih obračuna.</p></div>';return;}
+  const sorted=[...db.hrana].sort((a,b)=>new Date(b.od)-new Date(a.od));
+  let html='';
+  sorted.forEach((h,i)=>{
+    const rid='h'+h.id;
+    html+=`<div class="tree-item" id="ti_${rid}" onclick="toggleItem('${rid}')" style="padding-left:18px">
+      <span class="tree-item-dot" style="background:var(--blue)"></span>
+      <span class="tree-item-name">${fmtD(h.od)} — ${fmtD(h.do)}</span>
+      <span class="tree-item-meta">${h.dani} dana &nbsp;|&nbsp; CCM: ${fmt(h.tCCM)} kg &nbsp;|&nbsp; S25: ${fmt(h.tS25)} kg &nbsp;|&nbsp; S45: ${fmt(h.tS45)} kg</span>
+      <span class="tree-item-chevron">▶</span>
+    </div>
+    <div class="tree-detail" id="td_${rid}">
+      <div class="table-wrap mb-12"><table>
+        <thead><tr><th>Ugovor</th><th>CCM kukuruz</th><th>CCM dnevno</th><th>STDO 25-50</th><th>STDO 25-50 dnevno</th><th>STDO 45-110</th><th>STDO 45-110 dnevno</th></tr></thead>
+        <tbody>${(h.rows||[]).map(r=>`<tr><td><strong>${r.b}</strong></td><td>${fmt(r.ck||0)} kg</td><td>${fmt(r.cd||0)} kg</td><td>${fmt(r.s25||0)} kg</td><td>${fmt(r.s25d||0)} kg</td><td>${fmt(r.s45||0)} kg</td><td>${fmt(r.s45d||0)} kg</td></tr>`).join('')}
+        <tr class="total-row"><td>UKUPNO</td><td>${fmt(h.tCCM)} kg</td><td>${fmt(Math.round(h.tCCM/h.dani))} kg</td><td>${fmt(h.tS25)} kg</td><td>${fmt(Math.round(h.tS25/h.dani))} kg</td><td>${fmt(h.tS45)} kg</td><td>${fmt(Math.round(h.tS45/h.dani))} kg</td></tr>
+        </tbody>
+      </table></div>
+      ${h.weda?`<p class="text-muted">WEDA — STDO 25-50: ${fmt(h.weda.s25)} kg &nbsp;|&nbsp; STDO 45-110: ${fmt(h.weda.s45_1+h.weda.s45_2)} kg (silo1: ${fmt(h.weda.s45_1)}, silo2: ${fmt(h.weda.s45_2)})</p>
+      <p class="text-muted mt-8">Jupiter — STDO 25-50: ${fmt(h.jupiter.s25)} kg &nbsp;|&nbsp; STDO 45-110: ${fmt(h.jupiter.s45)} kg</p>`:''}
+    </div>`;
+  });
+  // Wrap in a border
+  cont.innerHTML=`<div style="border:1px solid var(--border);border-radius:var(--radius);overflow:hidden">${html}</div>`;
+}
+
+// ══════════════════════════════════════════
+// LIJEKOVI
+// ══════════════════════════════════════════
+function otvoriLij(id){
+  editId=id;fillSel('lij_ug');
+  document.getElementById('mLijTitle').textContent=id?'Uredi unos lijeka':'Unos lijeka';
+  document.getElementById('btnDelLij').style.display=id?'inline-flex':'none';
+  if(id){
+    const l=db.lijekovi.find(x=>x.id===id);
+    document.getElementById('lij_dat').value=l.datum||'';
+    document.getElementById('lij_ug').value=l.ugId||'';
+    document.getElementById('lij_naziv').value=l.naziv||'';
+    document.getElementById('lij_doza').value=l.doza||'';
+    document.getElementById('lij_nap').value=l.nap||'';
+  } else {
+    document.getElementById('lij_dat').value=today();
+    ['lij_naziv','lij_doza','lij_nap'].forEach(f=>document.getElementById(f).value='');
+  }
+  openModal('modalLij');
+}
+function spremiLij(){
+  const datum=document.getElementById('lij_dat').value;
+  const ugId=parseInt(document.getElementById('lij_ug').value);
+  const naziv=document.getElementById('lij_naziv').value.trim();
+  const doza=parseFloat(document.getElementById('lij_doza').value);
+  const nap=document.getElementById('lij_nap').value;
+  if(!datum||!ugId||!naziv||!doza){alert('Popunite sva obavezna polja.');return;}
+  const u=getUg(ugId);
+  if(editId){Object.assign(db.lijekovi.find(x=>x.id===editId),{datum,ugId,ugBroj:u?.broj||'',naziv,doza,nap});}
+  else{db.lijekovi.push({id:uid(),datum,ugId,ugBroj:u?.broj||'',naziv,doza,nap});}
+  save();closeModal('modalLij');renderTreeLijekovi();renderDash();
+}
+function obrisiLij(){
+  if(!confirm('Obrisati ovaj unos?'))return;
+  db.lijekovi=db.lijekovi.filter(l=>l.id!==editId);
+  save();closeModal('modalLij');renderTreeLijekovi();
+}
+
+function renderTreeLijekovi(){
+  const cont=document.getElementById('treeLijekovi');
+  const allUg=db.ugovori.filter(u=>db.lijekovi.some(l=>l.ugId===u.id));
+  if(!allUg.length){
+    cont.innerHTML=`<div class="card"><div class="empty-state"><div class="ico">💊</div><p>Nema unosa lijekova.</p></div></div>`;return;
+  }
+  let html='';
+  // Group by contract
+  allUg.sort((a,b)=>a.broj.localeCompare(b.broj)).forEach(u=>{
+    const lijs=db.lijekovi.filter(l=>l.ugId===u.id).sort((a,b)=>new Date(b.datum)-new Date(a.datum));
+    const rid='lug'+u.id;
+    const dot=u.status==='aktivan'?'dot-green':'dot-red';
+    html+=`<div class="tree-group mb-8">
+      <div class="tree-group-header" id="gh_${rid}" onclick="toggleGroup('${rid}')">
+        <span class="tree-chevron">▶</span>
+        <span class="tree-item-dot ${dot}" style="width:8px;height:8px;border-radius:50%;flex-shrink:0"></span>
+        <span class="tree-group-title">${u.broj}</span>
+        <span class="tree-group-meta">${lijs.length} unosa lijekova</span>
+      </div>
+      <div class="tree-group-body" id="gb_${rid}">
+        <div style="padding:14px">
+          <div class="flex gap-8 mb-12">
+            <button class="btn btn-xs btn-primary" onclick="otvoriLijZaUg(${u.id})">+ Dodaj lijek</button>
+          </div>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Datum</th><th>Lijek</th><th>Doza (g)</th><th>Napomena</th><th>Akcije</th></tr></thead>
+            <tbody>${lijs.map(l=>`<tr>
+              <td>${fmtD(l.datum)}</td><td>${l.naziv}</td><td>${fmt(l.doza)}</td><td>${l.nap||'—'}</td>
+              <td><button class="btn btn-xs btn-secondary" onclick="otvoriLij(${l.id})">✏️</button></td>
+            </tr>`).join('')}</tbody>
+          </table></div>
+        </div>
+      </div>
+    </div>`;
+  });
+  cont.innerHTML=html;
+}
+
+function otvoriLijZaUg(ugId){
+  otvoriLij(null);
+  setTimeout(()=>{document.getElementById('lij_ug').value=ugId;},50);
+}
+
+// ══════════════════════════════════════════
+// TEŽINA
+// ══════════════════════════════════════════
+function otvoriTez(id){
+  editId=id;fillSel('tez_ug');
+  document.getElementById('mTezTitle').textContent=id?'Uredi mjerenje':'Novo mjerenje težine';
+  document.getElementById('btnDelTez').style.display=id?'inline-flex':'none';
+  if(id){
+    const t=db.tezina.find(x=>x.id===id);
+    document.getElementById('tez_dat').value=t.datum||'';
+    document.getElementById('tez_ug').value=t.ugId||'';
+    document.getElementById('tez_kom').value=t.kom||'';
+    document.getElementById('tez_ukupno').value=t.ukupno||'';
+    document.getElementById('tez_prosj').value=t.prosj?fmt2(t.prosj)+' kg':'';
+    document.getElementById('tez_kat').value=t.kat||'';
+    document.getElementById('tez_nap').value=t.nap||'';
+  } else {
+    document.getElementById('tez_dat').value=today();
+    ['tez_kom','tez_ukupno','tez_nap'].forEach(f=>document.getElementById(f).value='');
+    document.getElementById('tez_prosj').value='';
+    document.getElementById('tez_kat').value='';
+    prefillTez();
+  }
+  openModal('modalTez');
+}
+function prefillTez(){
+  const ugId=parseInt(document.getElementById('tez_ug').value);
+  const komTrenutno=calcKomTrenutno(ugId);
+  if(komTrenutno>0)document.getElementById('tez_kom').value=komTrenutno;
+}
+function calcTezAvg(){
+  const k=parseFloat(document.getElementById('tez_kom').value)||0;
+  const t=parseFloat(document.getElementById('tez_ukupno').value)||0;
+  if(k>0&&t>0){const a=t/k;const cat=wcat(a);document.getElementById('tez_prosj').value=fmt2(a)+' kg';document.getElementById('tez_kat').value=cat.l;}
+}
+function spremiTez(){
+  const datum=document.getElementById('tez_dat').value;
+  const ugId=parseInt(document.getElementById('tez_ug').value);
+  const kom=parseInt(document.getElementById('tez_kom').value);
+  const ukupno=parseFloat(document.getElementById('tez_ukupno').value);
+  const nap=document.getElementById('tez_nap').value;
+  if(!datum||!ugId||!kom||!ukupno){alert('Popunite sva obavezna polja.');return;}
+  const prosj=ukupno/kom;const kat=wcat(prosj).l;const u=getUg(ugId);
+  if(editId){
+    Object.assign(db.tezina.find(x=>x.id===editId),{datum,ugId,ugBroj:u?.broj||'',kom,ukupno,prosj,kat,nap});
+  } else {
+    db.tezina.push({id:uid(),datum,ugId,ugBroj:u?.broj||'',kom,ukupno,prosj,kat,nap});
+  }
+  if(u){u.avgS=prosj;u.kat=kat;}
+  save();closeModal('modalTez');renderTreeTezina();renderTreeUgovori();renderDash();
+}
+function obrisiTez(){
+  if(!confirm('Obrisati ovo mjerenje?'))return;
+  db.tezina=db.tezina.filter(x=>x.id!==editId);
+  save();closeModal('modalTez');renderTreeTezina();
+}
+
+function renderTreeTezina(){
+  const cont=document.getElementById('treeTezina');
+  const allUg=db.ugovori.filter(u=>db.tezina.some(t=>t.ugId===u.id));
+  if(!allUg.length){
+    cont.innerHTML=`<div class="card"><div class="empty-state"><div class="ico">⚖️</div><p>Nema mjerenja. Mjerenja se vrše svaki četvrtak.</p></div></div>`;return;
+  }
+  let html='';
+  allUg.sort((a,b)=>a.broj.localeCompare(b.broj)).forEach(u=>{
+    const tezRecords=db.tezina.filter(t=>t.ugId===u.id).sort((a,b)=>new Date(a.datum)-new Date(b.datum));
+    const rid='tug'+u.id;
+    const dot=u.status==='aktivan'?'dot-green':'dot-red';
+    const catHist=catHistory(u.id);
+    const catColors={'25–50 kg':'var(--green)','51–80 kg':'var(--yellow)','81–110 kg':'var(--accent)','110+ kg':'var(--red)'};
+    html+=`<div class="tree-group mb-8">
+      <div class="tree-group-header" id="gh_${rid}" onclick="toggleGroup('${rid}')">
+        <span class="tree-chevron">▶</span>
+        <span class="tree-item-dot ${dot}" style="width:8px;height:8px;border-radius:50%;flex-shrink:0"></span>
+        <span class="tree-group-title">${u.broj}</span>
+        <span class="tree-group-meta">${tezRecords.length} mjerenja &nbsp;|&nbsp; Kategorija promjena: ${catHist.length}×</span>
+      </div>
+      <div class="tree-group-body" id="gb_${rid}">
+        <div style="padding:16px">
+          <div class="flex gap-8 mb-16">
+            <button class="btn btn-xs btn-primary" onclick="otvoriTezZaUg(${u.id})">+ Dodaj mjerenje</button>
+          </div>
+          ${catHist.length?`
+          <div class="card-title" style="font-size:.82rem;margin-bottom:10px">📈 Promjene kategorije</div>
+          <div class="timeline mb-16">${catHist.map(ch=>`
+            <div class="tl-item">
+              <div class="tl-dot" style="background:${catColors[ch.kat]||'var(--blue)'}"></div>
+              <div class="tl-content">
+                <div class="tl-date">${fmtD(ch.datum)}</div>
+                <div class="tl-text">→ <strong>${ch.kat}</strong> &nbsp;|&nbsp; Prosj. ${fmt2(ch.prosj)} kg</div>
+              </div>
+            </div>`).join('')}</div>`:''}
+          <div class="card-title" style="font-size:.82rem;margin-bottom:10px">📅 Tjedna mjerenja (četvrtak → četvrtak)</div>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Datum</th><th>Kom.</th><th>Ukupno kg</th><th>Prosj. kg</th><th>Kategorija</th><th>Napomena</th><th>Akcije</th></tr></thead>
+            <tbody>${tezRecords.map(t=>{const tc=wcat(t.prosj);return`<tr>
+              <td>${fmtD(t.datum)}</td><td>${fmt(t.kom)}</td><td>${fmt(t.ukupno)} kg</td><td>${fmt2(t.prosj)} kg</td>
+              <td><span class="wcat ${tc.c}">${tc.l}</span></td>
+              <td>${t.nap||'—'}</td>
+              <td><button class="btn btn-xs btn-secondary" onclick="otvoriTez(${t.id})">✏️</button></td>
+            </tr>`;}).join('')}</tbody>
+          </table></div>
+        </div>
+      </div>
+    </div>`;
+  });
+  cont.innerHTML=html;
+}
+
+function otvoriTezZaUg(ugId){
+  otvoriTez(null);
+  setTimeout(()=>{document.getElementById('tez_ug').value=ugId;prefillTez();},50);
+}
+
+// ══════════════════════════════════════════
+// IZLAZI
+// ══════════════════════════════════════════
+function otvoriIzlaz(id){
+  editId=id;fillSel('iz_ug');
+  document.getElementById('mIzlazTitle').textContent=id?'Uredi izlaz':'Novi izlaz';
+  document.getElementById('btnDelIz').style.display=id?'inline-flex':'none';
+  if(id){
+    const i=db.izlazi.find(x=>x.id===id);
+    document.getElementById('iz_dat').value=i.datum||'';
+    document.getElementById('iz_ug').value=i.ugId||'';
+    document.getElementById('iz_vrsta').value=i.vrsta||'uginulo';
+    document.getElementById('iz_kom').value=i.kom||'';
+    document.getElementById('iz_nap').value=i.nap||'';
+  } else {
+    document.getElementById('iz_dat').value=today();
+    document.getElementById('iz_vrsta').value='uginulo';
+    document.getElementById('iz_kom').value='';
+    document.getElementById('iz_nap').value='';
+  }
+  izlazUpdateInfo();
+  openModal('modalIzlaz');
+}
+
+function otvoriIzlazZaUg(ugId){
+  otvoriIzlaz(null);
+  setTimeout(()=>{document.getElementById('iz_ug').value=ugId;izlazUpdateInfo();},50);
+}
+
+function izlazUpdateInfo(){
+  const ugId=parseInt(document.getElementById('iz_ug').value);
+  const kom=parseInt(document.getElementById('iz_kom').value)||0;
+  const u=getUg(ugId);
+  if(!u){document.getElementById('iz_info').value='';return;}
+  const trenutno=calcKomTrenutno(ugId);
+  const afterThis=trenutno-kom;
+  document.getElementById('iz_info').value=`Trenutno: ${trenutno} kom. → Nakon izlaza: ${afterThis>=0?afterThis:'⚠️ premašuje stanje'}`;
+}
+
+function spremiIzlaz(){
+  const datum=document.getElementById('iz_dat').value;
+  const ugId=parseInt(document.getElementById('iz_ug').value);
+  const vrsta=document.getElementById('iz_vrsta').value;
+  const kom=parseInt(document.getElementById('iz_kom').value)||0;
+  const nap=document.getElementById('iz_nap').value;
+  if(!datum||!ugId||!kom){alert('Datum, ugovor i broj komada su obavezni.');return;}
+  const u=getUg(ugId);
+  if(editId){
+    Object.assign(db.izlazi.find(x=>x.id===editId),{datum,ugId,ugBroj:u?.broj||'',vrsta,kom,nap});
+  } else {
+    db.izlazi.push({id:uid(),datum,ugId,ugBroj:u?.broj||'',vrsta,kom,nap});
+  }
+  // Auto-close contract if no pigs left
+  if(u&&calcKomTrenutno(ugId)===0&&u.komU>0)u.status='završen';
+  save();closeModal('modalIzlaz');renderTreeIzlazi();renderTreeUgovori();renderDash();
+}
+
+function obrisiIzlaz(){
+  if(!confirm('Obrisati ovaj izlaz?'))return;
+  db.izlazi=db.izlazi.filter(x=>x.id!==editId);
+  save();closeModal('modalIzlaz');renderTreeIzlazi();renderTreeUgovori();renderDash();
+}
+
+function renderTreeIzlazi(){
+  const cont=document.getElementById('treeIzlazi');
+  const allUg=db.ugovori.filter(u=>db.izlazi.some(i=>i.ugId===u.id)||u.status==='aktivan');
+  if(!allUg.length){cont.innerHTML=`<div class="card"><div class="empty-state"><div class="ico">🚪</div><p>Nema izlaza.</p></div></div>`;return;}
+  const vrstaLabel={uginulo:'🪦 Uginulo',prodano:'💰 Prodano',zaklano:'🔪 Zaklano'};
+  const vrstaBadge={uginulo:'badge-red',prodano:'badge-green',zaklano:'badge-purple'};
+  let html='';
+  allUg.sort((a,b)=>a.broj.localeCompare(b.broj)).forEach(u=>{
+    const izRec=db.izlazi.filter(i=>i.ugId===u.id).sort((a,b)=>new Date(b.datum)-new Date(a.datum));
+    const exits=exitTotals(u.id);
+    const komTrenutno=calcKomTrenutno(u.id);
+    const rid='iz'+u.id;
+    const dot=u.status==='aktivan'?'dot-green':'dot-red';
+    html+=`<div class="tree-group mb-8">
+      <div class="tree-group-header" id="gh_${rid}" onclick="toggleGroup('${rid}')">
+        <span class="tree-chevron">▶</span>
+        <span class="tree-item-dot ${dot}" style="width:8px;height:8px;border-radius:50%;flex-shrink:0"></span>
+        <span class="tree-group-title">${u.broj}</span>
+        <span class="tree-group-meta">
+          Ulaz: ${u.komU||'—'} &nbsp;|&nbsp; Trenutno: <strong>${komTrenutno}</strong> &nbsp;|&nbsp;
+          🪦 ${exits.uginulo} &nbsp; 💰 ${exits.prodano} &nbsp; 🔪 ${exits.zaklano}
+        </span>
+        <button class="btn btn-xs btn-primary" style="margin-left:auto;flex-shrink:0" onclick="event.stopPropagation();otvoriIzlazZaUg(${u.id})">+ Izlaz</button>
+      </div>
+      <div class="tree-group-body" id="gb_${rid}">
+        <div style="padding:14px">
+          ${izRec.length?`<div class="table-wrap"><table>
+            <thead><tr><th>Datum</th><th>Vrsta</th><th>Komada</th><th>Napomena</th><th>Akcije</th></tr></thead>
+            <tbody>${izRec.map(i=>`<tr>
+              <td>${fmtD(i.datum)}</td>
+              <td><span class="badge ${vrstaBadge[i.vrsta]}">${vrstaLabel[i.vrsta]}</span></td>
+              <td>${fmt(i.kom)}</td><td>${i.nap||'—'}</td>
+              <td><button class="btn btn-xs btn-secondary" onclick="otvoriIzlaz(${i.id})">✏️</button></td>
+            </tr>`).join('')}</tbody>
+          </table></div>`:'<p class="text-muted">Nema izlaza za ovaj ugovor.</p>'}
+        </div>
+      </div>
+    </div>`;
+  });
+  cont.innerHTML=html;
+}
+
+// ══════════════════════════════════════════
+// DASHBOARD
+// ══════════════════════════════════════════
+function renderDash(){
+  const active=activeUg();
+  const totP=active.reduce((s,u)=>s+calcKomTrenutno(u.id),0);
+  const totUgin=db.izlazi.filter(i=>i.vrsta==='uginulo').reduce((s,i)=>s+(i.kom||0),0);
+  const totProd=db.izlazi.filter(i=>i.vrsta==='prodano').reduce((s,i)=>s+(i.kom||0),0);
+  const totZakl=db.izlazi.filter(i=>i.vrsta==='zaklano').reduce((s,i)=>s+(i.kom||0),0);
+  document.getElementById('dashStats').innerHTML=`
+    <div class="stat-card green"><div class="stat-label">Aktivni ugovori</div><div class="stat-value">${active.length}</div><div class="stat-sub">od ukupno ${db.ugovori.length}</div></div>
+    <div class="stat-card blue"><div class="stat-label">Ukupno svinja</div><div class="stat-value">${fmt(totP)}</div><div class="stat-sub">aktivni ugovori</div></div>
+    <div class="stat-card red"><div class="stat-label">Uginulo / Prodano</div><div class="stat-value" style="font-size:1.4rem">${fmt(totUgin)} / ${fmt(totProd)}</div><div class="stat-sub">Zaklano: ${fmt(totZakl)}</div></div>
+    <div class="stat-card orange"><div class="stat-label">Zaključeni ugovori</div><div class="stat-value">${closedUg().length}</div></div>`;
+
+  const dc=document.getElementById('dashContracts');
+  dc.innerHTML=active.length?`<div class="table-wrap"><table>
+    <thead><tr><th>Ugovor</th><th>Dolazak</th><th>Kom.</th><th>Prosj. kg</th><th>Kategorija</th></tr></thead>
+    <tbody>${active.map(u=>{const a=u.avgS||u.avgU;const cat=wcat(a);return`<tr>
+      <td><strong>${u.broj}</strong></td><td>${fmtD(u.datum)}</td>
+      <td>${fmt(calcKomTrenutno(u.id))}</td>
+      <td>${a?fmt2(a):'—'}</td>
+      <td>${cat.c?`<span class="wcat ${cat.c}">${cat.l}</span>`:'—'}</td>
+    </tr>`;}).join('')}</tbody>
+  </table></div>`:'<div class="empty-state"><div class="ico">📋</div><p>Nema aktivnih ugovora.</p></div>';
+
+  const dm=document.getElementById('dashMeds');
+  const rm=[...db.lijekovi].sort((a,b)=>new Date(b.datum)-new Date(a.datum)).slice(0,5);
+  dm.innerHTML=rm.length?`<div class="table-wrap"><table>
+    <thead><tr><th>Datum</th><th>Ugovor</th><th>Lijek</th><th>Doza</th></tr></thead>
+    <tbody>${rm.map(l=>`<tr><td>${fmtD(l.datum)}</td><td>${l.ugBroj}</td><td>${l.naziv}</td><td>${fmt(l.doza)} g</td></tr>`).join('')}</tbody>
+  </table></div>`:'<div class="empty-state"><div class="ico">💊</div><p>Nema unosa lijekova.</p></div>';
+
+  const df=document.getElementById('dashFeed');
+  const rf=db.hrana.slice(-1)[0];
+  df.innerHTML=rf?`<p class="text-muted mb-16">Zadnji obračun: <strong>${fmtD(rf.od)} — ${fmtD(rf.do)}</strong> (${rf.dani} dana)</p>
+    <div class="grid-3">
+      <div class="stat-card"><div class="stat-label">CCM kukuruz</div><div class="stat-value" style="font-size:1.3rem">${fmt(rf.tCCM)} kg</div><div class="stat-sub">${fmt(Math.round(rf.tCCM/rf.dani))} kg/dan</div></div>
+      <div class="stat-card"><div class="stat-label">STDO 25-50</div><div class="stat-value" style="font-size:1.3rem">${fmt(rf.tS25)} kg</div><div class="stat-sub">${fmt(Math.round(rf.tS25/rf.dani))} kg/dan</div></div>
+      <div class="stat-card"><div class="stat-label">STDO 45-110</div><div class="stat-value" style="font-size:1.3rem">${fmt(rf.tS45)} kg</div><div class="stat-sub">${fmt(Math.round(rf.tS45/rf.dani))} kg/dan</div></div>
+    </div>`
+  :'<div class="empty-state"><div class="ico">🌽</div><p>Nema obračuna hrane.</p></div>';
+}
+
+// ══════════════════════════════════════════
+// IZVJEŠTAJI
+// ══════════════════════════════════════════
+function genIzvjestaj(){
+  const datum=document.getElementById('izvj_dat').value||today();
+  const active=activeUg();if(!active.length){alert('Nema aktivnih ugovora.');return;}
+  const rows=active.map(u=>{
+    const lastT=db.tezina.filter(t=>t.ugId===u.id).sort((a,b)=>new Date(b.datum)-new Date(a.datum))[0];
+    const a=u.avgS||u.avgU;const cat=wcat(a);
+    return`<tr><td><strong>${u.broj}</strong></td>
+      <td>${u.komS?fmt(u.komS):(u.komU?fmt(u.komU):'—')}</td>
+      <td>${a?fmt2(a)+' kg':'—'}</td>
+      <td>${cat.c?`<span class="wcat ${cat.c}">${cat.l}</span>`:'—'}</td>
+      <td>${lastT?lastT.ugin:'—'}</td><td>${lastT?lastT.prod:'—'}</td><td>${lastT?(lastT.zakl||0):'—'}</td>
+      <td>${fmtD(u.datum)}</td></tr>`;
+  }).join('');
+  document.getElementById('izvjOut').style.display='block';
+  document.getElementById('izvjTitle').textContent='Tjedni izvještaj — '+fmtD(datum);
+  document.getElementById('izvjSadrzaj').innerHTML=`
+    <p class="text-muted mb-16">Datum: <strong>${fmtD(datum)}</strong> | Aktivnih ugovora: <strong>${active.length}</strong></p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Ugovor</th><th>Kom.</th><th>Prosj. težina</th><th>Kategorija</th><th>Uginulo (tj.)</th><th>Prodano (tj.)</th><th>Zaklano (tj.)</th><th>Datum dolaska</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table></div>`;
+}
+function genHranaIzvj(){
+  const od=document.getElementById('izvj_od').value,doo=document.getElementById('izvj_do').value;
+  const rel=db.hrana.filter(h=>(!od||h.od>=od)&&(!doo||h.do<=doo));
+  if(!rel.length){alert('Nema podataka za odabrano razdoblje.');return;}
+  document.getElementById('izvjOut').style.display='block';
+  document.getElementById('izvjTitle').textContent='Sažetak hrane';
+  document.getElementById('izvjSadrzaj').innerHTML=`<p class="text-muted mb-16">Broj obračuna: <strong>${rel.length}</strong></p>
+    ${rel.map(h=>`<div class="card mb-12"><p class="text-muted mb-8">Obračun: ${fmtD(h.od)} — ${fmtD(h.do)} (${h.dani} dana)</p>
+      <div class="grid-3">
+        <div class="stat-card"><div class="stat-label">CCM kukuruz</div><div class="stat-value" style="font-size:1.1rem">${fmt(h.tCCM)} kg</div><div class="stat-sub">${fmt(Math.round(h.tCCM/h.dani))} kg/dan</div></div>
+        <div class="stat-card"><div class="stat-label">STDO 25-50</div><div class="stat-value" style="font-size:1.1rem">${fmt(h.tS25)} kg</div><div class="stat-sub">${fmt(Math.round(h.tS25/h.dani))} kg/dan</div></div>
+        <div class="stat-card"><div class="stat-label">STDO 45-110</div><div class="stat-value" style="font-size:1.1rem">${fmt(h.tS45)} kg</div><div class="stat-sub">${fmt(Math.round(h.tS45/h.dani))} kg/dan</div></div>
+      </div></div>`).join('')}`;
+}
+
+// ══════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════
+function init(){
+  load();
+  const now=new Date();
+  const dd=String(now.getDate()).padStart(2,'0'),mm=String(now.getMonth()+1).padStart(2,'0'),yyyy=now.getFullYear();
+  const weekday=now.toLocaleDateString('hr-HR',{weekday:'long'});
+  document.getElementById('headerDate').textContent=`${weekday}, ${dd}.${mm}.${yyyy}`;
+  document.getElementById('dashDate').textContent=`${weekday}, ${dd}.${mm}.${yyyy}`;
+  const todayStr=today();
+  const ago=new Date();ago.setDate(ago.getDate()-6);
+  document.getElementById('h_od').value=ago.toISOString().split('T')[0];
+  document.getElementById('h_do').value=todayStr;calcDani();
+  document.getElementById('izvj_dat').value=todayStr;
+
+  if(!db.ugovori.length){
+    [{broj:'UG24-25',datum:'2025-01-01'},{broj:'UG25-25',datum:'2025-01-01'},
+     {broj:'UG01-26',datum:'2026-01-01'},{broj:'UG02-26',datum:'2026-01-01'},
+     {broj:'UG03-26',datum:'2026-01-01'},{broj:'UG04-26',datum:'2026-01-01'},
+     {broj:'UG05-26',datum:'2026-01-01'},{broj:'UG06-26',datum:'2026-03-16'}
+    ].forEach(c=>db.ugovori.push({id:uid(),status:'aktivan',komU:0,tezU:0,avgU:0,avgS:0,nap:'',...c}));
+    db.nextBroj=7;save();
+  }
+  if(!db.izlazi)db.izlazi=[];
+  if(!db.catHistory)db.catHistory=[];
+  renderDash();
+}
+window.addEventListener('load',init);
+</script>
+</body>
+</html>
